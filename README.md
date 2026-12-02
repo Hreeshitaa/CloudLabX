@@ -18,7 +18,44 @@ It allows faculty to create and manage experiments while students can launch iso
 
 CloudLabX follows a layered architecture connecting the frontend, backend, database, and container-based lab environments.
 
-<!-- ADD THE ARCHITECTURE DIAGRAM HERE -->
+
+```mermaid
+flowchart TB
+    subgraph USERS["USER LAYER"]
+        A["HOD / Admin"]
+        B["Faculty"]
+        C["Students"]
+    end
+
+    subgraph APPLICATION["APPLICATION LAYER"]
+        D["React.js Frontend"]
+        E["FastAPI Backend"]
+        F["JWT Authentication"]
+    end
+
+    subgraph DATA["DATABASE LAYER"]
+        G[("SQLite Database")]
+    end
+
+    subgraph LAB["CONTAINER LAB LAYER"]
+        H["Docker Engine"]
+        I["Python Lab"]
+        J["Web Development Lab"]
+        K["DevOps Lab"]
+    end
+
+    A --> D
+    B --> D
+    C --> D
+    D <-->|REST API| E
+    E --> F
+    E <-->|Read / Write| G
+    E -->|Lab Management| H
+    H --> I
+    H --> J
+    H --> K
+```
+
 
 ## 🛠️ Technology Stack
 
