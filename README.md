@@ -94,7 +94,39 @@ flowchart TB
 
 ## 📸 Project Screenshots
 
-<!-- ADD PROJECT SCREENSHOTS HERE -->
+
+## 📸 Application Screenshots
+
+### 1. Login Page
+![Login](screenshots/01-login.png)
+
+### 2. HOD / Admin Dashboard
+![Admin Dashboard](screenshots/02-admin-dashboard.png)
+
+### 3. Faculty Dashboard
+![Faculty Dashboard](screenshots/03-faculty-dashboard.png)
+
+### 4. Experiment Creation
+![Create Experiment](screenshots/04-create-experiment.png)
+
+### 5. Student Dashboard
+![Student Dashboard](screenshots/05-student-dashboard.png)
+
+### 6. Student Experiment View
+![Student Experiment](screenshots/06-student-experiment.png)
+
+### 7. Browser-Based VS Code Environment
+![VS Code Environment](screenshots/07-vscode-environment.png)
+
+### 8. Online Compiler
+![Online Compiler](screenshots/08-online-compiler.png)
+
+### 9. Admin Analytics
+![Admin Analytics](screenshots/09-analytics-admin.png)
+
+### 10. Lab Creation
+![Lab Creation](screenshots/10-lab-creation.png)
+
 
 ## 🚀 Current Implementation
 
