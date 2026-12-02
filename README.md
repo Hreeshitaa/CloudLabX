@@ -21,40 +21,46 @@ CloudLabX follows a layered architecture connecting the frontend, backend, datab
 
 ```mermaid
 flowchart TB
-    subgraph USERS["USER LAYER"]
+    subgraph USERS["USERS"]
         A["HOD / Admin"]
         B["Faculty"]
         C["Students"]
     end
 
-    subgraph APPLICATION["APPLICATION LAYER"]
+    subgraph APP["APPLICATION"]
         D["React.js Frontend"]
         E["FastAPI Backend"]
         F["JWT Authentication"]
     end
 
-    subgraph DATA["DATABASE LAYER"]
-        G[("SQLite Database")]
+    subgraph SERVICES["CORE SERVICES"]
+        G["Academic Management<br/>Accounts • Departments • Subjects"]
+        H["Experiment Management<br/>Create • Publish • Evaluate"]
+        I["Lab Management<br/>Launch • Access • Cleanup"]
     end
 
-    subgraph LAB["CONTAINER LAB LAYER"]
-        H["Docker Engine"]
-        I["Python Lab"]
-        J["Web Development Lab"]
-        K["DevOps Lab"]
+    subgraph INFRA["DATA & COMPUTE"]
+        J[("SQLite Database")]
+        K["Docker Engine"]
+        L["On-Demand Lab Containers"]
     end
 
     A --> D
     B --> D
     C --> D
+
     D <-->|REST API| E
-    E --> F
-    E <-->|Read / Write| G
-    E -->|Lab Management| H
-    H --> I
-    H --> J
-    H --> K
+    E <--> F
+    E --> G
+    E --> H
+    E --> I
+
+    G <--> J
+    H <--> J
+    I <--> J
+    I --> K --> L
 ```
+
 
 
 ## 🛠️ Technology Stack
