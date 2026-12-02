@@ -1,0 +1,53 @@
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# Databases and local data
+*.db
+*.sqlite
+*.sqlite3
+
+# Node
+node_modules/
+dist/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+
+# Old and nested project copies
+CloudLabX/
+cloudlabx_updated/
+# CloudLabX application secrets
+backend/.cloudlabx_secret
+
+# Backend backup files
+backend/*backup*
+backend/main_backup*
+
+# Frontend backup and broken files
+frontend/src/*backup*
+frontend/src/App_broken_current.jsx
+
+# Administrative utilities - review before publishing
+backend/check_users.py
+backend/reset_admin_password.py
+lab-images/*/Dockerfile.backup*
