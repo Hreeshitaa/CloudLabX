@@ -59,7 +59,7 @@ function isGenericCompilerUrl(value) {
   } catch { return false; }
 }
 
-const DASHBOARD_COMPACT_STYLES = `
+const DASHBOARD_BASE_STYLES = `
   .dashboard-content { max-width: 1240px !important; padding: 24px clamp(16px, 3vw, 34px) 44px !important; }
   .dashboard-header { margin-bottom: 22px !important; padding: 18px 22px !important; border-radius: 16px !important; }
   .dashboard-header h1 { font-size: clamp(22px, 2.5vw, 30px) !important; margin: 5px 0 !important; }
@@ -116,6 +116,294 @@ const DASHBOARD_COMPACT_STYLES = `
   @media (max-width:760px) { .experiment-picker-row { align-items:stretch; flex-direction:column; } .experiment-picker { width:100%; min-width:0; } .experiment-reading-grid { grid-template-columns:1fr; } .dashboard-header { align-items:flex-start; flex-direction:column; } }
   @media (max-width: 640px) { .dashboard-content { padding: 16px 12px 32px !important; } .dashboard-header { padding: 15px !important; } .lab-grid { grid-template-columns: 1fr !important; } }
 `;
+
+const DASHBOARD_GLASS_STYLES = `
+  /* ===== CloudLabX modern glass dashboard (visual layer only) ===== */
+  .dashboard-page { --d-accent:#2dd4cf; --d-accent-2:#38a6f5; --d-danger:#fb7185; position:relative; isolation:isolate; min-height:100vh; }
+  .dashboard-page.theme-dark {
+    --d-ink:#e8fbfb; --d-muted:rgba(200,235,238,.68);
+    --d-accent-ink:#7ee8e8;
+    --d-glass:rgba(12,38,48,.46); --d-glass-strong:rgba(8,28,36,.74); --d-glass-btn:rgba(255,255,255,.06);
+    --d-field:rgba(255,255,255,.055); --d-opt:#08202a;
+    --d-line:rgba(120,225,225,.16); --d-line-soft:rgba(120,225,225,.09); --d-line-hot:rgba(80,225,220,.5);
+    --d-shadow-c:rgba(0,10,14,.45); --d-hi:rgba(255,255,255,.07);
+    --d-bg:radial-gradient(90% 60% at 50% 0%,rgba(20,110,125,.28),transparent 70%),linear-gradient(180deg,#010608 0%,#04161d 45%,#062632 100%);
+    --d-orb-a:rgba(35,200,205,.42); --d-orb-b:rgba(40,130,230,.34); --d-dome:rgba(45,212,207,.5);
+    color:var(--d-ink);
+  }
+  .dashboard-page.theme-light {
+    --d-ink:#0f2a33; --d-muted:#46636b;
+    --d-accent-ink:#0b7285;
+    --d-glass:rgba(255,255,255,.6); --d-glass-strong:rgba(255,255,255,.82); --d-glass-btn:rgba(255,255,255,.7);
+    --d-field:rgba(255,255,255,.85); --d-opt:#ffffff;
+    --d-line:rgba(14,143,163,.2); --d-line-soft:rgba(14,143,163,.12); --d-line-hot:rgba(14,143,163,.55);
+    --d-shadow-c:rgba(20,90,110,.16); --d-hi:rgba(255,255,255,.9);
+    --d-bg:radial-gradient(90% 60% at 50% 0%,rgba(255,255,255,.9),transparent 70%),linear-gradient(180deg,#f6fcfd 0%,#e4f6f8 50%,#cdeef2 100%);
+    --d-orb-a:rgba(45,212,207,.34); --d-orb-b:rgba(56,166,245,.26); --d-dome:rgba(45,212,207,.32);
+    color:var(--d-ink);
+  }
+  .dashboard-page { background:var(--d-bg) !important; background-attachment:fixed !important; scrollbar-width:thin; }
+  .dashboard-page * { scrollbar-width:thin; scrollbar-color:rgba(45,212,207,.4) transparent; }
+  .dashboard-page::before, .dashboard-page::after { content:""; position:fixed; z-index:-1; pointer-events:none; }
+  .dashboard-page::before { width:56vmax; height:56vmax; left:-18vmax; top:-22vmax; border-radius:50%; background:radial-gradient(circle,var(--d-orb-a),transparent 68%); filter:blur(40px); animation:clxd-drift 22s ease-in-out infinite alternate; }
+  .dashboard-page::after { left:50%; bottom:-52vh; width:150vw; height:72vh; translate:-50% 0; border-radius:50%; background:radial-gradient(closest-side,var(--d-orb-b),var(--d-dome) 38%,transparent 72%); opacity:.55; filter:blur(50px); animation:clxd-breathe 9s ease-in-out infinite alternate; }
+
+  /* top bar */
+  .dashboard-page .dashboard-nav { background:var(--d-glass-strong) !important; -webkit-backdrop-filter:blur(20px) saturate(150%); backdrop-filter:blur(20px) saturate(150%); border-bottom:1px solid var(--d-line) !important; box-shadow:0 10px 34px var(--d-shadow-c) !important; animation:clxd-drop .7s cubic-bezier(.2,.8,.2,1) backwards; }
+  .dashboard-page .nav-brand { font-weight:700; letter-spacing:-.01em; }
+  .dashboard-page .brand-symbol, .dashboard-page .user-avatar { background:linear-gradient(135deg,var(--d-accent),var(--d-accent-2)) !important; color:#03161b !important; border:0 !important; box-shadow:0 0 20px rgba(45,212,207,.45),inset 0 1px 0 rgba(255,255,255,.4) !important; }
+  .dashboard-page .nav-center { color:var(--d-muted) !important; letter-spacing:.2em; }
+
+  /* page + header entrance */
+  .dashboard-page .dashboard-content { animation:clxd-zoom-in .9s cubic-bezier(.2,.7,.2,1) backwards; }
+  .dashboard-page .dashboard-header { background:radial-gradient(60% 150% at 0% 0%,rgba(45,212,207,.18),transparent 62%),linear-gradient(135deg,var(--d-glass-strong),var(--d-glass)) !important; border:1px solid var(--d-line) !important; -webkit-backdrop-filter:blur(22px) saturate(150%); backdrop-filter:blur(22px) saturate(150%); box-shadow:inset 0 1px 0 var(--d-hi),0 18px 48px var(--d-shadow-c) !important; animation:clxd-zoom-in 1s cubic-bezier(.2,.7,.2,1) .08s backwards; }
+  .dashboard-page .dashboard-header h1, .dashboard-page .section-heading h2 { color:var(--d-ink); }
+  .dashboard-page .dashboard-header h1 span { background:linear-gradient(90deg,var(--d-accent),var(--d-accent-2)); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
+  .dashboard-page .dashboard-header p, .dashboard-page .lab-card p { color:var(--d-muted); }
+  .dashboard-page .dashboard-label { display:inline-block; padding:4px 11px; border-radius:999px; font-size:11px; letter-spacing:.14em; color:var(--d-accent-ink) !important; background:rgba(45,212,207,.12); box-shadow:inset 0 0 0 1px rgba(45,212,207,.3); }
+  .dashboard-page .system-status { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; font-size:11px; letter-spacing:.12em; color:var(--d-ink) !important; background:var(--d-glass) !important; border:1px solid var(--d-line) !important; -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+  .dashboard-page .status-dot { background:#34e0a1 !important; box-shadow:0 0 0 0 rgba(52,224,161,.6); animation:clxd-pulse 2.2s ease-out infinite; }
+  .dashboard-page .section-heading > span { padding:3px 10px; border-radius:999px; font-size:10.5px; letter-spacing:.14em; color:var(--d-accent-ink); background:rgba(45,212,207,.1); box-shadow:inset 0 0 0 1px rgba(45,212,207,.25); }
+
+  /* glass surfaces */
+  .dashboard-page .lab-card, .dashboard-page .experiment-picker-row, .dashboard-page .experiment-workspace-panel, .dashboard-page .student-experiment-detail, .dashboard-page .experiment-empty-state, .dashboard-page .dashboard-info .info-item, .dashboard-page .clx-dashboard-search, .dashboard-page .admin-dashboard-tabs { background:var(--d-glass) !important; border:1px solid var(--d-line) !important; -webkit-backdrop-filter:blur(14px) saturate(140%); backdrop-filter:blur(14px) saturate(140%); box-shadow:inset 0 1px 0 var(--d-hi),0 12px 34px var(--d-shadow-c) !important; transition:transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .35s ease,border-color .35s ease,background .35s ease !important; }
+  .dashboard-page .lab-card { border-radius:16px !important; animation:clxd-rise .7s cubic-bezier(.2,.7,.2,1) backwards; }
+  .dashboard-page .lab-card:hover { border-color:var(--d-line-hot) !important; box-shadow:inset 0 1px 0 var(--d-hi),0 18px 46px var(--d-shadow-c),0 0 34px rgba(45,212,207,.14) !important; }
+  .dashboard-page .lab-grid > .lab-card:hover { transform:translateY(-5px) scale(1.012) !important; }
+  .dashboard-page .lab-grid > .lab-card:nth-child(1) { animation-delay:.05s; } .dashboard-page .lab-grid > .lab-card:nth-child(2) { animation-delay:.10s; }
+  .dashboard-page .lab-grid > .lab-card:nth-child(3) { animation-delay:.15s; } .dashboard-page .lab-grid > .lab-card:nth-child(4) { animation-delay:.20s; }
+  .dashboard-page .lab-grid > .lab-card:nth-child(5) { animation-delay:.25s; } .dashboard-page .lab-grid > .lab-card:nth-child(6) { animation-delay:.30s; }
+  .dashboard-page .lab-grid > .lab-card:nth-child(7) { animation-delay:.35s; } .dashboard-page .lab-grid > .lab-card:nth-child(8) { animation-delay:.40s; }
+  .dashboard-page .lab-grid > .lab-card:nth-child(n+9) { animation-delay:.45s; }
+  .dashboard-page .lab-card h3 { color:var(--d-ink); }
+  .dashboard-page .clx-summary-grid .lab-card h3 { font-size:28px !important; letter-spacing:-.03em; background:linear-gradient(135deg,var(--d-ink),var(--d-accent-ink)); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
+  .dashboard-page .lab-icon, .dashboard-page .info-icon, .dashboard-page .experiment-empty-icon { background:linear-gradient(135deg,rgba(45,212,207,.28),rgba(56,166,245,.22)) !important; color:var(--d-accent-ink) !important; border-radius:11px !important; box-shadow:inset 0 0 0 1px rgba(45,212,207,.35),0 0 18px rgba(45,212,207,.18) !important; transition:transform .4s cubic-bezier(.2,.7,.2,1); }
+  .dashboard-page .lab-card:hover .lab-icon { transform:scale(1.12) rotate(-4deg); }
+  .dashboard-page .technology-list span, .dashboard-page .experiment-meta-strip span { background:rgba(45,212,207,.1) !important; color:var(--d-accent-ink); box-shadow:inset 0 0 0 1px rgba(45,212,207,.22); border-radius:999px !important; }
+  .dashboard-page .experiment-reading-grid section { background:var(--d-field) !important; border:1px solid var(--d-line-soft) !important; }
+  .dashboard-page .experiment-workspace-panel, .dashboard-page .student-experiment-detail, .dashboard-page .experiment-empty-state { animation:clxd-zoom-in .55s cubic-bezier(.2,.7,.2,1) backwards; }
+  .dashboard-page .experiment-workspace-panel { border-color:var(--d-line-hot) !important; }
+
+  /* tabs & pills */
+  .dashboard-page .admin-dashboard-tabs { border-radius:16px !important; }
+  .dashboard-page .admin-dashboard-tabs button { transition:background .25s ease,border-color .25s ease,transform .25s ease,box-shadow .25s ease; }
+  .dashboard-page .admin-dashboard-tabs button:hover { background:rgba(45,212,207,.1); }
+  .dashboard-page button[style*="168, 139, 255"] { border-color:rgba(45,212,207,.7) !important; background:linear-gradient(135deg,rgba(45,212,207,.22),rgba(56,166,245,.16)) !important; color:var(--d-accent-ink) !important; box-shadow:0 0 22px rgba(45,212,207,.2); }
+
+  /* buttons */
+  .dashboard-page .launch-button, .dashboard-page .clx-icon-button { background:var(--d-glass-btn) !important; color:var(--d-ink) !important; border:1px solid var(--d-line) !important; border-radius:10px !important; cursor:pointer; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); transition:transform .25s cubic-bezier(.2,.7,.2,1),background .25s ease,border-color .25s ease,box-shadow .25s ease !important; }
+  .dashboard-page .launch-button:hover:not(:disabled), .dashboard-page .clx-icon-button:hover:not(:disabled) { transform:translateY(-2px); background:rgba(45,212,207,.16) !important; border-color:var(--d-line-hot) !important; box-shadow:0 8px 22px rgba(45,212,207,.2); }
+  .dashboard-page .main-button { background:linear-gradient(180deg,#22bfc0 0%,#0e7a9a 100%) !important; color:#fff !important; border:0 !important; border-radius:10px !important; cursor:pointer; box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 26px rgba(14,140,160,.42) !important; transition:transform .25s cubic-bezier(.2,.7,.2,1),filter .25s ease,box-shadow .25s ease !important; }
+  .dashboard-page .main-button:hover:not(:disabled) { transform:translateY(-2px) scale(1.02); filter:brightness(1.12); }
+  .dashboard-page .logout-button { background:rgba(244,63,94,.1) !important; color:var(--d-danger) !important; border:1px solid rgba(244,63,94,.35) !important; border-radius:10px !important; cursor:pointer; transition:transform .25s ease,background .25s ease,box-shadow .25s ease !important; }
+  .dashboard-page .logout-button:hover { transform:translateY(-2px); background:rgba(244,63,94,.2) !important; box-shadow:0 8px 22px rgba(244,63,94,.22); }
+  .dashboard-page .launch-button:disabled, .dashboard-page .main-button:disabled { opacity:.55; cursor:not-allowed; }
+  .dashboard-page button:focus-visible, .dashboard-page a:focus-visible { outline:2px solid var(--d-accent); outline-offset:2px; }
+
+  /* form fields */
+  .dashboard-page .input-group label { color:var(--d-muted); letter-spacing:.1em; }
+  .dashboard-page .input-group input, .dashboard-page .input-group textarea, .dashboard-page .input-group select, .dashboard-page .experiment-picker { background:var(--d-field) !important; color:var(--d-ink) !important; border:1px solid var(--d-line) !important; border-radius:10px !important; transition:border-color .25s ease,box-shadow .25s ease,background .25s ease !important; }
+  .dashboard-page .input-group input:focus, .dashboard-page .input-group textarea:focus, .dashboard-page .input-group select:focus, .dashboard-page .experiment-picker:focus { border-color:var(--d-accent) !important; box-shadow:0 0 0 4px rgba(45,212,207,.18) !important; outline:none; }
+  .dashboard-page select option { background:var(--d-opt); color:var(--d-ink); }
+  .dashboard-page .clx-dashboard-search { border-radius:14px !important; }
+  .dashboard-page .clx-dashboard-search:focus-within { border-color:var(--d-line-hot) !important; box-shadow:0 0 0 4px rgba(45,212,207,.14) !important; }
+
+  /* tables */
+  .dashboard-page .clx-data-table { width:100%; border-collapse:collapse; }
+  .dashboard-page .clx-data-table th { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--d-muted); border-bottom:1px solid var(--d-line) !important; }
+  .dashboard-page .clx-data-table td { border-bottom:1px solid var(--d-line-soft) !important; }
+  .dashboard-page .clx-data-table tbody tr { transition:background .2s ease; }
+  .dashboard-page .clx-data-table tbody tr:hover { background:rgba(45,212,207,.08); }
+
+  /* messages */
+  .dashboard-page .error-message { background:rgba(244,63,94,.12) !important; border:1px solid rgba(244,63,94,.35) !important; color:var(--d-danger) !important; border-radius:12px !important; animation:clxd-rise .4s ease backwards; }
+  .dashboard-page .success-message { background:rgba(34,197,94,.12) !important; border:1px solid rgba(34,197,94,.35) !important; color:#4ade80 !important; border-radius:12px !important; animation:clxd-rise .4s ease backwards; }
+  .dashboard-page.theme-light .success-message { color:#15803d !important; }
+  .dashboard-page.theme-light .error-message { color:#be123c !important; }
+
+  /* notifications */
+  .dashboard-page .clx-notification-panel { background:var(--d-glass-strong) !important; border:1px solid var(--d-line) !important; border-radius:16px !important; -webkit-backdrop-filter:blur(24px) saturate(150%); backdrop-filter:blur(24px) saturate(150%); box-shadow:0 26px 64px rgba(0,10,14,.4) !important; transform-origin:top right; animation:clxd-pop .3s cubic-bezier(.2,.8,.2,1) backwards; }
+  .dashboard-page .clx-notification-item { transition:background .2s ease; }
+  .dashboard-page .clx-notification-item:hover { background:rgba(45,212,207,.1) !important; }
+
+  /* modal backdrops get a soft blur */
+  .dashboard-page div[style*="position: fixed"][style*="inset: 0"] { -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); animation:clxd-fade .3s ease backwards; }
+
+  @keyframes clxd-zoom-in { from { opacity:0; scale:.95; translate:0 14px; } to { opacity:1; scale:1; translate:0 0; } }
+  @keyframes clxd-rise { from { opacity:0; scale:.97; translate:0 22px; } to { opacity:1; scale:1; translate:0 0; } }
+  @keyframes clxd-drop { from { opacity:0; translate:0 -24px; } to { opacity:1; translate:0 0; } }
+  @keyframes clxd-pop { from { opacity:0; scale:.92; translate:0 -6px; } to { opacity:1; scale:1; translate:0 0; } }
+  @keyframes clxd-fade { from { opacity:0; } to { opacity:1; } }
+  @keyframes clxd-pulse { 0% { box-shadow:0 0 0 0 rgba(52,224,161,.55); } 70%,100% { box-shadow:0 0 0 10px rgba(52,224,161,0); } }
+  @keyframes clxd-drift { from { translate:0 0; scale:1; } to { translate:12vmax 8vmax; scale:1.18; } }
+  @keyframes clxd-breathe { from { opacity:.4; scale:1 1; } to { opacity:.65; scale:1.06 1.1; } }
+
+  @media (max-width:640px) {
+    .dashboard-page .lab-grid > .lab-card:hover { transform:none !important; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .dashboard-page *, .dashboard-page *::before, .dashboard-page *::after { animation:none !important; transition-duration:.01ms !important; }
+  }
+`;
+const DASHBOARD_COMPACT_STYLES = DASHBOARD_BASE_STYLES + DASHBOARD_GLASS_STYLES;
+
+const LOGIN_STYLES = `
+  .clxl-root {
+    --clxl-ink:#f6f3ff;
+    --clxl-muted:rgba(224,216,255,.72);
+    --clxl-sky:linear-gradient(180deg,#000 0%,#01070c 16%,#06222d 36%,#0a5a6e 56%,#1798a8 72%,#6fd0d8 87%,#c9f1f2 100%);
+    --clxl-glow:radial-gradient(60% 40% at 50% 52%,rgba(45,190,200,.32),transparent 70%);
+    --clxl-title-fill:linear-gradient(180deg,rgba(120,225,225,.6) 0%,rgba(30,160,185,.26) 100%);
+    --clxl-tagline:#fff;
+    --clxl-primary:linear-gradient(180deg,#1fb5b8 0%,#0e6f94 100%);
+    --clxl-primary-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 0 1px rgba(255,255,255,.12),0 10px 28px rgba(14,140,160,.5);
+    --clxl-ghost-bg:rgba(8,4,24,.62);
+    --clxl-ghost-ring:rgba(110,225,225,.75);
+    --clxl-ghost-glow:0 0 22px rgba(45,190,200,.4);
+    --clxl-badge-bg:rgba(255,255,255,.07);
+    --clxl-badge-ring:rgba(255,255,255,.16);
+    --clxl-planet-bg:radial-gradient(90% 70% at 50% 0%,#06222c 0%,#02080b 45%,#010304 100%);
+    --clxl-planet-shadow:inset 0 4px 0 0 #7ee8e8,inset 0 14px 40px -12px rgba(126,232,232,.5),0 0 0 10px rgba(80,210,215,.38),0 0 0 24px rgba(45,190,200,.16),0 -10px 70px rgba(45,200,210,.65),0 -40px 140px rgba(20,150,190,.4);
+    --clxl-cloud-fill:#02090d;
+    --clxl-cloud-stroke:#8ff0ee;
+    --clxl-cloud-glow:rgba(80,215,220,.7);
+    --clxl-field-bg:rgba(255,255,255,.06);
+    --clxl-field-ring:rgba(110,225,225,.3);
+    --clxl-focus:#3dd6d0;
+    --clxl-link:#7ee8e8;
+    --clxl-error:#fda4af;
+    --clxl-ok:#86efac;
+    --clxl-opt-bg:#07222b;
+    --clxl-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2380e5e5' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --clxl-cap:clamp(96px,17vh,190px);
+    position:fixed; inset:0; z-index:1000; overflow:hidden; isolation:isolate;
+    box-sizing:border-box; text-align:left; line-height:1.5; letter-spacing:normal;
+    font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--clxl-ink);
+  }
+  .clxl-root[data-clxl-theme="light"] {
+    --clxl-ink:#0f2a33;
+    --clxl-muted:#46636b;
+    --clxl-sky:linear-gradient(180deg,#fbfeff 0%,#ecfafa 28%,#c9eef0 56%,#8fd6dc 78%,#4fb8c6 100%);
+    --clxl-glow:radial-gradient(60% 40% at 50% 50%,rgba(255,255,255,.7),transparent 70%);
+    --clxl-title-fill:linear-gradient(180deg,rgba(14,140,160,.55) 0%,rgba(14,140,160,.22) 100%);
+    --clxl-tagline:#0f2a33;
+    --clxl-ghost-bg:rgba(255,255,255,.75);
+    --clxl-ghost-ring:rgba(14,130,150,.7);
+    --clxl-ghost-glow:0 0 22px rgba(14,150,170,.25);
+    --clxl-badge-bg:rgba(255,255,255,.6);
+    --clxl-badge-ring:rgba(14,130,150,.25);
+    --clxl-planet-bg:radial-gradient(90% 70% at 50% 0%,#ffffff 0%,#f1fcfc 50%,#dff5f6 100%);
+    --clxl-planet-shadow:inset 0 4px 0 0 #0e8fa3,inset 0 14px 40px -12px rgba(14,143,163,.3),0 0 0 10px rgba(14,143,163,.28),0 0 0 24px rgba(14,143,163,.12),0 -10px 70px rgba(14,143,163,.45);
+    --clxl-cloud-fill:#ffffff;
+    --clxl-cloud-stroke:#0e8fa3;
+    --clxl-cloud-glow:rgba(14,143,163,.45);
+    --clxl-field-bg:#ffffff;
+    --clxl-field-ring:rgba(14,130,150,.3);
+    --clxl-focus:#0e8fa3;
+    --clxl-link:#0b7285;
+    --clxl-error:#be123c;
+    --clxl-ok:#15803d;
+    --clxl-opt-bg:#ffffff;
+    --clxl-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%230e8fa3' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  .clxl-root *, .clxl-root *::before, .clxl-root *::after { box-sizing:border-box; }
+
+  .clxl-sky { position:absolute; inset:0; z-index:0; background:var(--clxl-sky); }
+  .clxl-sky::after { content:""; position:absolute; inset:0; background:var(--clxl-glow); }
+
+  /* top bar */
+  .clxl-nav { position:absolute; top:0; left:0; right:0; z-index:30; display:flex; align-items:center; justify-content:space-between; padding:14px clamp(16px,4vw,40px); }
+  .clxl-brand { display:flex; align-items:center; gap:10px; font-size:17px; font-weight:700; letter-spacing:-.01em; color:var(--clxl-ink); }
+  .clxl-brand svg { display:block; width:40px; height:33px; }
+  .clxl-root button.clxl-theme-btn { all:unset; box-sizing:border-box; cursor:pointer; padding:8px 14px; border-radius:999px; font-size:13px; font-weight:600; color:var(--clxl-ink); background:var(--clxl-badge-bg); box-shadow:inset 0 0 0 1px var(--clxl-badge-ring); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); transition:transform .15s ease, box-shadow .2s ease; }
+  .clxl-root button.clxl-theme-btn:hover { transform:translateY(-1px); box-shadow:inset 0 0 0 1px var(--clxl-focus); }
+
+  /* hero */
+  .clxl-hero { position:absolute; inset:0; z-index:10; display:flex; flex-direction:column; overflow-y:auto; overflow-x:hidden; padding:64px 20px calc(var(--clxl-cap) + 10px); text-align:center; transition:opacity .45s ease, transform .85s cubic-bezier(.76,0,.24,1), visibility 0s linear 0s; }
+  .clxl-hero-inner { margin:auto; display:flex; flex-direction:column; align-items:center; width:100%; max-width:920px; }
+  .clxl-badge { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:7px 14px; margin-bottom:clamp(6px,2vh,20px); border-radius:999px; font-size:10.5px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; text-align:center; color:var(--clxl-ink); background:var(--clxl-badge-bg); box-shadow:inset 0 0 0 1px var(--clxl-badge-ring); }
+  .clxl-badge::before { content:""; width:6px; height:6px; flex:none; border-radius:50%; background:var(--clxl-focus); box-shadow:0 0 10px var(--clxl-focus); }
+  .clxl-root h1.clxl-title { margin:0; padding:0 0 .08em; font-size:clamp(52px,min(13.5vw,24vh),196px); font-weight:800; line-height:1.02; letter-spacing:-.045em; text-align:center; background:var(--clxl-title-fill); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; user-select:none; }
+  .clxl-root h2.clxl-tagline { margin:clamp(14px,4vh,40px) 0 10px; padding:0; max-width:620px; font-size:clamp(18px,2.2vw,25px); font-weight:650; line-height:1.3; letter-spacing:-.01em; color:var(--clxl-tagline); }
+  .clxl-root p.clxl-desc { margin:0 0 clamp(16px,3.5vh,30px); max-width:600px; font-size:clamp(13px,1.35vw,15.5px); line-height:1.6; color:var(--clxl-muted); }
+  .clxl-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
+
+  /* buttons */
+  .clxl-root button.clxl-btn { all:unset; box-sizing:border-box; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:140px; height:46px; padding:0 26px; border-radius:10px; font-size:15px; font-weight:600; text-align:center; transition:transform .15s ease, filter .2s ease, box-shadow .2s ease; }
+  .clxl-root button.clxl-btn--primary { color:#fff; background:var(--clxl-primary); box-shadow:var(--clxl-primary-shadow); }
+  .clxl-root button.clxl-btn--ghost { color:var(--clxl-ink); background:var(--clxl-ghost-bg); box-shadow:inset 0 0 0 1px var(--clxl-ghost-ring),var(--clxl-ghost-glow); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+  .clxl-root button.clxl-btn:hover:not(:disabled) { transform:translateY(-1px); filter:brightness(1.12); }
+  .clxl-root button.clxl-btn:active:not(:disabled) { transform:translateY(0); }
+  .clxl-root button.clxl-btn:disabled { opacity:.6; cursor:not-allowed; }
+  .clxl-root button.clxl-btn--block { display:flex; width:100%; height:48px; }
+  .clxl-root button.clxl-btn:focus-visible, .clxl-root button.clxl-tab:focus-visible, .clxl-root button.clxl-back:focus-visible, .clxl-root button.clxl-link:focus-visible, .clxl-root button.clxl-theme-btn:focus-visible { outline:2px solid var(--clxl-focus); outline-offset:3px; }
+
+  /* planet + clouds */
+  .clxl-planet { position:absolute; z-index:5; left:50%; top:100%; width:max(900px,96vw); aspect-ratio:1/1; border-radius:50%; background:var(--clxl-planet-bg); box-shadow:var(--clxl-planet-shadow); transform-origin:50% 0; transform:translate(-50%,calc(-1 * var(--clxl-cap))) scale(1); transition:transform 1s cubic-bezier(.76,0,.24,1); }
+  .clxl-root[data-open="true"] .clxl-planet { transform:translate(-50%,-90vh) scale(2.2); }
+  .clxl-cloud { position:absolute; z-index:6; overflow:visible; fill:var(--clxl-cloud-fill); stroke:var(--clxl-cloud-stroke); stroke-width:2.4; stroke-linejoin:round; filter:drop-shadow(0 0 10px var(--clxl-cloud-glow)); animation:clxl-float 9s ease-in-out infinite; transition:translate .9s cubic-bezier(.76,0,.24,1), opacity .5s ease; pointer-events:none; }
+  .clxl-cloud--1 { left:5%; bottom:5vh; width:clamp(80px,12vw,180px); }
+  .clxl-cloud--2 { left:27%; bottom:calc(var(--clxl-cap) - 24px); width:clamp(70px,9vw,140px); animation-duration:11s; animation-delay:-3s; }
+  .clxl-cloud--3 { right:3%; bottom:2vh; width:clamp(110px,16vw,240px); animation-duration:12s; animation-delay:-5s; }
+  .clxl-cloud--4 { right:17%; bottom:calc(var(--clxl-cap) - 40px); width:clamp(60px,8vw,125px); animation-duration:10s; animation-delay:-7s; }
+  .clxl-root[data-open="true"] .clxl-cloud { translate:0 45vh; opacity:0; }
+  @keyframes clxl-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-7px); } }
+
+  .clxl-root[data-open="true"] .clxl-hero { opacity:0; transform:translateY(-7vh) scale(.96); visibility:hidden; pointer-events:none; transition:opacity .4s ease, transform .85s cubic-bezier(.76,0,.24,1), visibility 0s linear .45s; }
+
+  /* sheet (form shown on the zoomed planet) */
+  .clxl-sheet { position:absolute; inset:0; z-index:20; overflow-y:auto; overflow-x:hidden; display:flex; padding:clamp(72px,15vh,140px) 16px 40px; opacity:0; visibility:hidden; pointer-events:none; transform:translateY(40px); transition:opacity .35s ease, transform .5s cubic-bezier(.2,.7,.2,1), visibility 0s linear .4s; }
+  .clxl-root[data-open="true"] .clxl-sheet { opacity:1; visibility:visible; pointer-events:auto; transform:none; transition:opacity .5s ease .55s, transform .7s cubic-bezier(.2,.7,.2,1) .5s, visibility 0s linear .5s; }
+  .clxl-card { width:100%; max-width:440px; margin:0 auto; }
+  .clxl-root button.clxl-back { all:unset; box-sizing:border-box; cursor:pointer; display:inline-flex; align-items:center; gap:6px; margin-bottom:14px; font-size:13px; font-weight:600; color:var(--clxl-muted); transition:color .2s ease; }
+  .clxl-root button.clxl-back:hover { color:var(--clxl-ink); }
+
+  .clxl-tabs { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; margin-bottom:22px; border-radius:12px; background:var(--clxl-field-bg); box-shadow:inset 0 0 0 1px var(--clxl-field-ring); }
+  .clxl-root button.clxl-tab { all:unset; box-sizing:border-box; cursor:pointer; height:38px; line-height:38px; text-align:center; border-radius:9px; font-size:14px; font-weight:600; color:var(--clxl-muted); transition:background .2s ease, color .2s ease; }
+  .clxl-root button.clxl-tab:hover { color:var(--clxl-ink); }
+  .clxl-root button.clxl-tab[aria-selected="true"] { color:#fff; background:var(--clxl-primary); box-shadow:var(--clxl-primary-shadow); }
+
+  .clxl-root h2.clxl-heading { margin:0 0 6px; padding:0; font-size:26px; font-weight:700; line-height:1.2; letter-spacing:-.02em; color:var(--clxl-ink); }
+  .clxl-root p.clxl-sub { margin:0 0 22px; font-size:14px; line-height:1.55; color:var(--clxl-muted); }
+  .clxl-root p.clxl-note { margin:2px 0 16px; font-size:12.5px; line-height:1.55; color:var(--clxl-muted); }
+
+  .clxl-field { margin:0 0 14px; }
+  .clxl-field label { display:block; margin:0 0 6px; font-size:11px; font-weight:700; letter-spacing:.1em; color:var(--clxl-muted); }
+  .clxl-root .clxl-field input, .clxl-root .clxl-field select { display:block; width:100%; height:46px; margin:0; padding:0 14px; border:0; border-radius:10px; background-color:var(--clxl-field-bg); box-shadow:inset 0 0 0 1px var(--clxl-field-ring); color:var(--clxl-ink); font-family:inherit; font-size:14px; line-height:normal; outline:none; -webkit-appearance:none; appearance:none; transition:box-shadow .2s ease, background-color .2s ease; }
+  .clxl-root .clxl-field select { padding-right:38px; cursor:pointer; background-image:var(--clxl-chevron); background-repeat:no-repeat; background-position:right 14px center; }
+  .clxl-root .clxl-field select:disabled { opacity:.55; cursor:not-allowed; }
+  .clxl-root .clxl-field select option { color:var(--clxl-ink); background:var(--clxl-opt-bg); }
+  .clxl-root .clxl-field input::placeholder { color:var(--clxl-muted); opacity:.75; }
+  .clxl-root .clxl-field input:focus, .clxl-root .clxl-field select:focus { box-shadow:inset 0 0 0 1.5px var(--clxl-focus),0 0 0 4px rgba(61,214,208,.22); }
+  .clxl-root .clxl-field input:-webkit-autofill { -webkit-text-fill-color:var(--clxl-ink); transition:background-color 99999s ease; }
+  .clxl-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+  .clxl-msg { margin:0 0 14px; padding:10px 12px; border-radius:10px; font-size:13px; line-height:1.5; }
+  .clxl-msg--error { color:var(--clxl-error); background:rgba(244,63,94,.12); box-shadow:inset 0 0 0 1px rgba(244,63,94,.35); }
+  .clxl-msg--ok { color:var(--clxl-ok); background:rgba(34,197,94,.12); box-shadow:inset 0 0 0 1px rgba(34,197,94,.35); }
+  .clxl-stack { display:grid; gap:10px; }
+  .clxl-root button.clxl-link { all:unset; box-sizing:border-box; cursor:pointer; display:block; width:fit-content; margin:16px auto 0; font-size:13px; font-weight:600; color:var(--clxl-link); }
+  .clxl-root button.clxl-link:hover { text-decoration:underline; }
+  .clxl-info { padding:18px; margin-bottom:18px; border-radius:14px; background:var(--clxl-field-bg); box-shadow:inset 0 0 0 1px var(--clxl-field-ring); font-size:14px; line-height:1.6; color:var(--clxl-ink); }
+
+  @media (max-width:480px) {
+    .clxl-row { grid-template-columns:1fr; gap:0; }
+    .clxl-root button.clxl-btn { flex:1 1 100%; }
+    .clxl-actions { width:100%; max-width:320px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .clxl-root *, .clxl-root *::before, .clxl-root *::after { animation:none !important; transition-duration:.01ms !important; transition-delay:0s !important; }
+  }
+`;
+
+function LoginCloud({ className }) {
+  return (
+    <svg className={`clxl-cloud ${className}`} viewBox="0 0 160 80" aria-hidden="true" focusable="false">
+      <path d="M12 72 C-2 72 -2 48 18 46 C16 28 40 20 54 32 C60 10 96 8 106 30 C122 20 146 32 140 52 C158 52 162 72 146 72 Z" />
+    </svg>
+  );
+}
 
 function getSubmissionLabel(status) {
   const normalized = String(status || "not_started").toLowerCase();
@@ -176,6 +464,8 @@ function App() {
   const [loginSemester, setLoginSemester] = useState("");
   const [theme, setTheme] = useState(() => localStorage.getItem("cloudlabx-theme") || "dark");
   const [authView, setAuthView] = useState("login");
+  const [loginPanelOpen, setLoginPanelOpen] = useState(false);
+  const [loginPanelMode, setLoginPanelMode] = useState("login");
   const [resetEmail, setResetEmail] = useState("");
   const [resetOtp, setResetOtp] = useState("");
   const [resetNewPassword, setResetNewPassword] = useState("");
@@ -3229,223 +3519,192 @@ function App() {
   // ---------------- LOGIN PAGE ----------------
 
   return (
-    <div className={`page theme-${theme}`}>
-      <div className="container">
-        <div className="hero">
-          <div className="badge">
-            CLOUDLABX · ACADEMIC VIRTUAL LABORATORY
-          </div>
+    <div className="clxl-root" data-clxl-theme={theme} data-open={loginPanelOpen ? "true" : "false"}>
+      <style>{LOGIN_STYLES}</style>
+      <div className="clxl-sky" />
 
-          <h1>CloudLabX</h1>
-          <h2>Learn by building. Grow by doing.</h2>
+      <header className="clxl-nav">
+        <div className="clxl-brand">
+          <svg viewBox="0 0 180 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CloudLabX logo">
+            <defs>
+              <linearGradient id="clxLogoGradient" x1="25" y1="20" x2="155" y2="125" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#B6F0FF" />
+                <stop offset="50%" stopColor="#8EA8FF" />
+                <stop offset="100%" stopColor="#C5A2FF" />
+              </linearGradient>
+              <linearGradient id="clxLogoFill" x1="35" y1="30" x2="145" y2="120" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#8CDFFF" stopOpacity="0.18" />
+                <stop offset="100%" stopColor="#A88BFF" stopOpacity="0.05" />
+              </linearGradient>
+              <filter id="clxLogoGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="4" result="glow" />
+                <feMerge>
+                  <feMergeNode in="glow" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+            <path
+              d="M48 112 C29 112 17 99 17 82 C17 65 30 52 48 51 C53 30 72 18 93 21 C113 23 128 38 131 58 C149 55 164 68 164 86 C164 101 151 112 134 112 Z"
+              fill="url(#clxLogoFill)"
+              stroke="url(#clxLogoGradient)"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              filter="url(#clxLogoGlow)"
+            />
+            <path
+              d="M55 73 L90 51 L125 73 M90 51 V96"
+              fill="none"
+              stroke="url(#clxLogoGradient)"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <circle cx="55" cy="73" r="5" fill="#B6F0FF" />
+            <circle cx="90" cy="51" r="6" fill="#A5B9FF" />
+            <circle cx="125" cy="73" r="5" fill="#C5A2FF" />
+            <circle cx="90" cy="96" r="5" fill="#B6F0FF" />
+          </svg>
+          <span>CloudLabX</span>
+        </div>
+        <button className="clxl-theme-btn" type="button" onClick={toggleTheme}>{theme === "dark" ? "☀ Light mode" : "☾ Dark mode"}</button>
+      </header>
 
-          <p className="hero-description">
+      <main className="clxl-hero" aria-hidden={loginPanelOpen}>
+        <div className="clxl-hero-inner">
+          <div className="clxl-badge">CLOUDLABX · ACADEMIC VIRTUAL LABORATORY</div>
+          <h1 className="clxl-title">CloudLabX</h1>
+          <h2 className="clxl-tagline">Learn by building. Grow by doing.</h2>
+          <p className="clxl-desc">
             A connected workspace for practical learning. Explore faculty-assigned
             experiments, work in guided development environments, and submit
             your work—all in one place.
           </p>
-
-          <div
-            style={{
-              width: "100%",
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              position: "relative",
-              margin: "35px 0",
-              padding: 0,
-              boxSizing: "border-box",
-              textAlign: "center",
-            }}
-          >
-            <svg
-              viewBox="0 0 180 150"
-              width="180"
-              height="150"
-              xmlns="http://www.w3.org/2000/svg"
-              role="img"
-              aria-label="CloudLabX logo"
-              style={{
-                display: "block",
-                width: "180px",
-                height: "150px",
-                maxWidth: "100%",
-                margin: "0 auto",
-                flex: "0 0 180px",
-                position: "relative",
-                left: "auto",
-                right: "auto",
-                transform: "none",
-              }}
-            >
-              <defs>
-                <linearGradient
-                  id="clxLogoGradient"
-                  x1="25"
-                  y1="20"
-                  x2="155"
-                  y2="125"
-                  gradientUnits="userSpaceOnUse"
-                >
-                  <stop offset="0%" stopColor="#B6F0FF" />
-                  <stop offset="50%" stopColor="#8EA8FF" />
-                  <stop offset="100%" stopColor="#C5A2FF" />
-                </linearGradient>
-
-                <linearGradient
-                  id="clxLogoFill"
-                  x1="35"
-                  y1="30"
-                  x2="145"
-                  y2="120"
-                  gradientUnits="userSpaceOnUse"
-                >
-                  <stop
-                    offset="0%"
-                    stopColor="#8CDFFF"
-                    stopOpacity="0.18"
-                  />
-                  <stop
-                    offset="100%"
-                    stopColor="#A88BFF"
-                    stopOpacity="0.05"
-                  />
-                </linearGradient>
-
-                <filter
-                  id="clxLogoGlow"
-                  x="-40%"
-                  y="-40%"
-                  width="180%"
-                  height="180%"
-                >
-                  <feGaussianBlur stdDeviation="4" result="glow" />
-                  <feMerge>
-                    <feMergeNode in="glow" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-              </defs>
-
-              <path
-                d="M48 112 C29 112 17 99 17 82 C17 65 30 52 48 51 C53 30 72 18 93 21 C113 23 128 38 131 58 C149 55 164 68 164 86 C164 101 151 112 134 112 Z"
-                fill="url(#clxLogoFill)"
-                stroke="url(#clxLogoGradient)"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                filter="url(#clxLogoGlow)"
-              />
-
-              <path
-                d="M55 73 L90 51 L125 73 M90 51 V96"
-                fill="none"
-                stroke="url(#clxLogoGradient)"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-
-              <circle cx="55" cy="73" r="5" fill="#B6F0FF" />
-              <circle cx="90" cy="51" r="6" fill="#A5B9FF" />
-              <circle cx="125" cy="73" r="5" fill="#C5A2FF" />
-              <circle cx="90" cy="96" r="5" fill="#B6F0FF" />
-            </svg>
+          <div className="clxl-actions">
+            <button className="clxl-btn clxl-btn--primary" type="button" onClick={() => { setLoginPanelMode("login"); setLoginPanelOpen(true); }}>Login</button>
+            <button className="clxl-btn clxl-btn--ghost" type="button" onClick={() => { setLoginPanelMode("signup"); setLoginPanelOpen(true); }}>Sign Up</button>
           </div>
         </div>
+      </main>
 
-        <div className="login-panel">
-          <button className="clx-login-theme" type="button" onClick={toggleTheme}>{theme === "dark" ? "☀ Light mode" : "☾ Dark mode"}</button>
-          <div className="tabs">
-            <button className="active" type="button">
-              Login
-            </button>
+      <LoginCloud className="clxl-cloud--1" />
+      <LoginCloud className="clxl-cloud--2" />
+      <LoginCloud className="clxl-cloud--3" />
+      <LoginCloud className="clxl-cloud--4" />
+      <div className="clxl-planet" aria-hidden="true" />
+
+      <section className="clxl-sheet" aria-label="CloudLabX account access" aria-hidden={!loginPanelOpen}>
+        <div className="clxl-card">
+          <button className="clxl-back" type="button" onClick={() => setLoginPanelOpen(false)}>← Back</button>
+
+          <div className="clxl-tabs" role="tablist" aria-label="Account access">
+            <button className="clxl-tab" type="button" role="tab" aria-selected={loginPanelMode === "login"} onClick={() => setLoginPanelMode("login")}>Login</button>
+            <button className="clxl-tab" type="button" role="tab" aria-selected={loginPanelMode === "signup"} onClick={() => setLoginPanelMode("signup")}>Sign Up</button>
           </div>
 
-          <h2>Welcome to CloudLabX</h2>
+          {loginPanelMode === "signup" ? (
+            <>
+              <h2 className="clxl-heading">Need an account?</h2>
+              <p className="clxl-sub">CloudLabX accounts are issued by your institution.</p>
+              <div className="clxl-info">
+                Accounts are created by your HOD / Administrator. Please
+                contact your department if you need access.
+              </div>
+              <button className="clxl-btn clxl-btn--primary clxl-btn--block" type="button" onClick={() => setLoginPanelMode("login")}>I already have an account →</button>
+            </>
+          ) : (
+            <>
+              <h2 className="clxl-heading">Welcome to CloudLabX</h2>
 
-          <p className="login-subtitle">
-            {authView === "login" ? "Sign in with your institution-provided credentials to continue to your workspace." : "Recover access to your CloudLabX account using your registered email."}
-          </p>
+              <p className="clxl-sub">
+                {authView === "login" ? "Sign in with your institution-provided credentials to continue to your workspace." : "Recover access to your CloudLabX account using your registered email."}
+              </p>
 
-          {authView !== "login" ? <form onSubmit={authView === "request" ? requestPasswordReset : completePasswordReset}>
-            <div className="input-group"><label>REGISTERED EMAIL</label><input type="email" required value={resetEmail} onChange={(e)=>setResetEmail(e.target.value)} placeholder="name@institution.edu" /></div>
-            {authView === "reset" && <><div className="input-group"><label>6-DIGIT VERIFICATION CODE</label><input inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required value={resetOtp} onChange={(e)=>setResetOtp(e.target.value)} placeholder="Enter email code" /></div><div className="input-group"><label>NEW PASSWORD</label><input type="password" minLength={8} required value={resetNewPassword} onChange={(e)=>setResetNewPassword(e.target.value)} /></div><div className="input-group"><label>CONFIRM NEW PASSWORD</label><input type="password" minLength={8} required value={resetConfirmPassword} onChange={(e)=>setResetConfirmPassword(e.target.value)} /></div></>}
-            {resetError && <div className="error-message">{resetError}</div>}{resetMessage && <div className="success-message">{resetMessage}</div>}
-            <button className="main-button" type="submit" disabled={resetLoading}>{resetLoading ? "Please wait…" : authView === "request" ? "Send verification code →" : "Reset password →"}</button>
-            {authView === "request" && <button className="launch-button" type="button" style={{ marginTop: 10 }} onClick={()=>{setAuthView("reset");setResetError("");setResetMessage("Enter the code sent to your email.");}}>I have a code</button>}
-            <button className="launch-button" type="button" style={{ marginTop: 10, marginLeft: 8 }} onClick={()=>{setAuthView("login");setResetError("");setResetMessage("");}}>Back to login</button>
-          </form> : <>
-          <div className="input-group">
-            <label>USERNAME OR EMAIL</label>
+              {authView !== "login" ? <form onSubmit={authView === "request" ? requestPasswordReset : completePasswordReset}>
+                <div className="clxl-field"><label htmlFor="clxl-reset-email">REGISTERED EMAIL</label><input id="clxl-reset-email" type="email" required value={resetEmail} onChange={(e)=>setResetEmail(e.target.value)} placeholder="name@institution.edu" /></div>
+                {authView === "reset" && <><div className="clxl-field"><label htmlFor="clxl-reset-otp">6-DIGIT VERIFICATION CODE</label><input id="clxl-reset-otp" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required value={resetOtp} onChange={(e)=>setResetOtp(e.target.value)} placeholder="Enter email code" /></div><div className="clxl-field"><label htmlFor="clxl-reset-new">NEW PASSWORD</label><input id="clxl-reset-new" type="password" minLength={8} required value={resetNewPassword} onChange={(e)=>setResetNewPassword(e.target.value)} /></div><div className="clxl-field"><label htmlFor="clxl-reset-confirm">CONFIRM NEW PASSWORD</label><input id="clxl-reset-confirm" type="password" minLength={8} required value={resetConfirmPassword} onChange={(e)=>setResetConfirmPassword(e.target.value)} /></div></>}
+                {resetError && <div className="clxl-msg clxl-msg--error" role="alert">{resetError}</div>}{resetMessage && <div className="clxl-msg clxl-msg--ok" role="status">{resetMessage}</div>}
+                <div className="clxl-stack">
+                  <button className="clxl-btn clxl-btn--primary clxl-btn--block" type="submit" disabled={resetLoading}>{resetLoading ? "Please wait…" : authView === "request" ? "Send verification code →" : "Reset password →"}</button>
+                  {authView === "request" && <button className="clxl-btn clxl-btn--ghost clxl-btn--block" type="button" onClick={()=>{setAuthView("reset");setResetError("");setResetMessage("Enter the code sent to your email.");}}>I have a code</button>}
+                  <button className="clxl-btn clxl-btn--ghost clxl-btn--block" type="button" onClick={()=>{setAuthView("login");setResetError("");setResetMessage("");}}>Back to login</button>
+                </div>
+              </form> : <>
+              <div className="clxl-field">
+                <label htmlFor="clxl-username">USERNAME OR EMAIL</label>
+                <input
+                  id="clxl-username"
+                  type="text"
+                  placeholder="Enter your username or email"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                />
+              </div>
 
-            <input
-              type="text"
-              placeholder="Enter your username or email"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-            />
-          </div>
+              <div className="clxl-field">
+                <label htmlFor="clxl-password">PASSWORD</label>
+                <input
+                  id="clxl-password"
+                  type="password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") handleSubmit();
+                  }}
+                />
+              </div>
 
-          <div className="input-group">
-            <label>PASSWORD</label>
+              <div className="clxl-field">
+                <label htmlFor="clxl-department">DEPARTMENT (STUDENTS ONLY)</label>
+                <select id="clxl-department" value={loginDepartment} onChange={(e) => setLoginDepartment(e.target.value)}>
+                  <option value="">Select department</option>
+                  {Object.keys(DEPARTMENT_SPECIALISATIONS).map((department) => <option key={department} value={department}>{department}</option>)}
+                </select>
+              </div>
+              <div className="clxl-row">
+                <div className="clxl-field">
+                  <label htmlFor="clxl-year">ACADEMIC YEAR (STUDENTS ONLY)</label>
+                  <select id="clxl-year" value={loginAcademicYear} onChange={(e) => { setLoginAcademicYear(e.target.value); setLoginSemester(""); }}>
+                    <option value="">Select academic year</option>
+                    {Object.keys(ACADEMIC_YEARS).map((year) => <option key={year} value={year}>{year}</option>)}
+                  </select>
+                </div>
+                <div className="clxl-field">
+                  <label htmlFor="clxl-semester">SEMESTER (STUDENTS ONLY)</label>
+                  <select id="clxl-semester" value={loginSemester} onChange={(e) => setLoginSemester(e.target.value)} disabled={!loginAcademicYear}>
+                    <option value="">Select semester</option>
+                    {(ACADEMIC_YEARS[loginAcademicYear] || []).map((semester) => <option key={semester} value={semester}>Semester {semester}</option>)}
+                  </select>
+                </div>
+              </div>
+              <p className="clxl-note">Students: choose the department, year and semester registered by your HOD. Faculty and HOD/Admin: leave the academic fields blank.</p>
 
-            <input
-              type="password"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") handleSubmit();
-              }}
-            />
-          </div>
+              {error && <div className="clxl-msg clxl-msg--error" role="alert">{error}</div>}
 
-          <div className="input-group">
-            <label>DEPARTMENT (STUDENTS ONLY)</label>
-            <select value={loginDepartment} onChange={(e) => setLoginDepartment(e.target.value)}>
-              <option value="">Select department</option>
-              {Object.keys(DEPARTMENT_SPECIALISATIONS).map((department) => <option key={department} value={department}>{department}</option>)}
-            </select>
-          </div>
-          <div className="input-group">
-            <label>ACADEMIC YEAR (STUDENTS ONLY)</label>
-            <select value={loginAcademicYear} onChange={(e) => { setLoginAcademicYear(e.target.value); setLoginSemester(""); }}>
-              <option value="">Select academic year</option>
-              {Object.keys(ACADEMIC_YEARS).map((year) => <option key={year} value={year}>{year}</option>)}
-            </select>
-          </div>
-          <div className="input-group">
-            <label>SEMESTER (STUDENTS ONLY)</label>
-            <select value={loginSemester} onChange={(e) => setLoginSemester(e.target.value)} disabled={!loginAcademicYear}>
-              <option value="">Select semester</option>
-              {(ACADEMIC_YEARS[loginAcademicYear] || []).map((semester) => <option key={semester} value={semester}>Semester {semester}</option>)}
-            </select>
-          </div>
-          <p className="bottom-text">Students: choose the department, year and semester registered by your HOD. Faculty and HOD/Admin: leave the academic fields blank.</p>
+              {message && (
+                <div className="clxl-msg clxl-msg--ok" role="status">{message}</div>
+              )}
 
-          {error && <div className="error-message">{error}</div>}
+              <button
+                className="clxl-btn clxl-btn--primary clxl-btn--block"
+                onClick={handleSubmit}
+                disabled={loading}
+              >
+                {loading ? "Connecting..." : "Enter CloudLabX →"}
+              </button>
 
-          {message && (
-            <div className="success-message">{message}</div>
+              <p className="clxl-note" style={{ marginTop: 14 }}>
+                Accounts are created by your HOD / Administrator. Please
+                contact your department if you need access.
+              </p>
+              <button className="clxl-link" type="button" onClick={()=>{setResetEmail(username.includes("@") ? username : "");setAuthView("request");setResetError("");setResetMessage("");}}>Forgot your password?</button>
+              </>}
+            </>
           )}
-
-          <button
-            className="main-button"
-            onClick={handleSubmit}
-            disabled={loading}
-          >
-            {loading ? "Connecting..." : "Enter CloudLabX →"}
-          </button>
-
-          <p className="bottom-text">
-            Accounts are created by your HOD / Administrator. Please
-            contact your department if you need access.
-          </p>
-          <button className="clx-forgot-link" type="button" onClick={()=>{setResetEmail(username.includes("@") ? username : "");setAuthView("request");setResetError("");setResetMessage("");}}>Forgot your password?</button>
-          </>}
         </div>
-      </div>
+      </section>
     </div>
   );
 }
