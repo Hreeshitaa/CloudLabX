@@ -19,27 +19,31 @@ It allows faculty to create and manage experiments while students can launch iso
 CloudLabX follows a layered architecture connecting the frontend, backend, database, and container-based lab environments.
 
 
+
 ```mermaid
 flowchart TB
-    subgraph USERS["USERS"]
+
+    subgraph USERS["USER LAYER"]
         A["HOD / Admin"]
         B["Faculty"]
         C["Students"]
     end
 
-    subgraph APP["APPLICATION"]
+    subgraph APP["APPLICATION LAYER"]
         D["React.js Frontend"]
         E["FastAPI Backend"]
         F["JWT Authentication"]
     end
 
     subgraph SERVICES["CORE SERVICES"]
-        G["Academic Management<br/>Accounts • Departments • Subjects"]
-        H["Experiment Management<br/>Create • Publish • Evaluate"]
-        I["Lab Management<br/>Launch • Access • Cleanup"]
+        G["Academic Management<br/>User Accounts<br/>Departments and Divisions<br/>Subjects and Faculty Assignment"]
+
+        H["Experiment Management<br/>Experiment Creation<br/>Experiment Publishing<br/>Submission Evaluation"]
+
+        I["Lab Management<br/>Environment Provisioning<br/>Lab Access<br/>Container Cleanup"]
     end
 
-    subgraph INFRA["DATA & COMPUTE"]
+    subgraph INFRA["DATA AND COMPUTE LAYER"]
         J[("SQLite Database")]
         K["Docker Engine"]
         L["On-Demand Lab Containers"]
@@ -51,6 +55,7 @@ flowchart TB
 
     D <-->|REST API| E
     E <--> F
+
     E --> G
     E --> H
     E --> I
@@ -58,8 +63,21 @@ flowchart TB
     G <--> J
     H <--> J
     I <--> J
-    I --> K --> L
+
+    I --> K
+    K --> L
+
+    classDef users fill:#e8f0ff,stroke:#4775c5,color:#172b4d
+    classDef app fill:#e8f7f1,stroke:#32936f,color:#164b38
+    classDef services fill:#fff4e5,stroke:#d69b45,color:#65420c
+    classDef infrastructure fill:#f1eaff,stroke:#8965c4,color:#38245c
+
+    class A,B,C users
+    class D,E,F app
+    class G,H,I services
+    class J,K,L infrastructure
 ```
+
 
 
 
